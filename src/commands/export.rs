@@ -1,6 +1,6 @@
 use crate::cli::ExportArgs;
 use crate::domain::{DomainError, Season};
-use crate::embed::{Body, EmbedError};
+use crate::embed::Body;
 use chrono::Local;
 use std::fmt::Debug;
 
@@ -14,15 +14,13 @@ pub enum ExportError {
     NoPlayers,
     #[error("The season contains no games")]
     NoGames,
-    #[error(transparent)]
-    Embed(#[from] EmbedError),
 }
 
 pub fn run(args: &ExportArgs) -> Result<(), ExportError> {
     let mut season = load_and_validate_season(args.season())?;
 
     let body_title = format!("{} - {}", Local::now().date_naive(), season.name());
-    let mut embed_body = Body::new(body_title, args.color())?;
+    let mut embed_body = Body::new(body_title, args.color());
 
     if args.count() > 0 {
         add_game_fields(

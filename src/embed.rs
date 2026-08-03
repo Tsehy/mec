@@ -1,11 +1,5 @@
 use serde::Serialize;
 
-#[derive(Debug, thiserror::Error)]
-pub enum EmbedError {
-    #[error("Value `{0}` cannot be converted to hex color")]
-    InvalidColor(u32),
-}
-
 #[derive(Serialize)]
 pub struct Body {
     fields: Vec<Field>,
@@ -14,16 +8,12 @@ pub struct Body {
 }
 
 impl Body {
-    pub fn new(title: String, color: u32) -> Result<Self, EmbedError> {
-        if color > 0xffffff {
-            return Err(EmbedError::InvalidColor(color));
-        }
-
-        Ok(Body {
+    pub fn new(title: String, color: u32) -> Self {
+        Body {
             fields: Vec::new(),
             title,
             color,
-        })
+        }
     }
 
     pub fn add_field(&mut self, name: String, value: String, inline: bool) {
