@@ -46,7 +46,7 @@ impl History {
         Ok(())
     }
 
-    pub fn load(season_name: &str) -> Result<Self, HistoryError> {
+    pub fn load_old(season_name: &str) -> Result<Self, HistoryError> {
         let state: usize = std::fs::read_to_string(format!(".mec/{season_name}/state"))?.parse()?;
         let events: Vec<String> = std::fs::read_to_string(format!(".mec/{season_name}/history"))?
             .lines()
@@ -54,6 +54,12 @@ impl History {
             .collect();
 
         Ok(History { events, state })
+    }
+
+    pub fn load() -> Result<Self, HistoryError> {
+        let json = std::fs::read_to_string(HISTORY_JSON)?;
+        let history: History = serde_json::from_str(&json)?;
+        Ok(history)
     }
 
     pub fn append(&mut self, event: Event) -> Result<(), HistoryError> {

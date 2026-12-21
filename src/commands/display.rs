@@ -12,7 +12,7 @@ pub enum DisplayError {
 }
 
 pub fn run(args: &DisplayArgs) -> Result<(), DisplayError> {
-    let mut season = Season::load(args.season())?;
+    let mut season = Season::load_old(args.season())?;
 
     if season.players().len() == 0 {
         return Err(DisplayError::NoPlayers);

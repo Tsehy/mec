@@ -11,6 +11,12 @@ pub enum DomainError {
     Serde(#[from] serde_json::error::Error),
 }
 
+pub fn get_folder_name() -> Result<String, DomainError> {
+    let path = std::env::current_dir()?;
+    let file_name = path.file_name().unwrap_or_default().display();
+    Ok(format!("{file_name}"))
+}
+
 #[derive(serde::Serialize, serde::Deserialize)]
 pub struct Season {
     date: NaiveDate,
@@ -70,9 +76,15 @@ impl Season {
             .unwrap_or(0)
     }
 
-    pub fn load(name: &str) -> Result<Season, DomainError> {
+    pub fn load_old(name: &str) -> Result<Season, DomainError> {
         let file_path = format!("{}.json", name);
         let json = std::fs::read_to_string(file_path)?;
+        let season: Season = serde_json::from_str(&json)?;
+        Ok(season)
+    }
+
+    pub fn load() -> Result<Season, DomainError> {
+        let json = std::fs::read_to_string(SEASON_JSON)?;
         let season: Season = serde_json::from_str(&json)?;
         Ok(season)
     }

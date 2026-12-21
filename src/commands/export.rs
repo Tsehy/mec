@@ -40,7 +40,7 @@ pub fn run(args: &ExportArgs) -> Result<(), ExportError> {
 }
 
 fn load_and_validate_season(season: &str) -> Result<Season, ExportError> {
-    let season = Season::load(season)?;
+    let season = Season::load_old(season)?;
 
     if season.players().len() == 0 {
         return Err(ExportError::NoPlayers);

@@ -20,7 +20,7 @@ pub enum AddGameError {
 }
 
 pub fn run(args: &AddGameArgs) -> Result<(), AddGameError> {
-    let season = Season::load(args.season())?;
+    let season = Season::load_old(args.season())?;
 
     let date = match args.date() {
         Some(date) => NaiveDate::parse_from_str(date, "%Y-%m-%d")?,
@@ -33,7 +33,7 @@ pub fn run(args: &AddGameArgs) -> Result<(), AddGameError> {
     let event = GameCreated::new(date, args.players_arr());
     event.execute(season)?;
 
-    let mut history = History::load(args.season())?;
+    let mut history = History::load_old(args.season())?;
     history.append(event)?;
     history.save_to_file()?;
 

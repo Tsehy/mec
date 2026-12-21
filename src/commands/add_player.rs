@@ -1,5 +1,5 @@
 use crate::cli::AddPlayerArgs;
-use crate::domain::{DomainError, Season};
+use crate::domain::{DomainError, Season, get_folder_name};
 use crate::history::event::EventAction;
 use crate::history::player_created::PlayerCreated;
 use crate::history::{History, HistoryError};
@@ -15,7 +15,7 @@ pub enum AddPlayerError {
 }
 
 pub fn run(args: &AddPlayerArgs) -> Result<(), AddPlayerError> {
-    let season = Season::load(args.season())?;
+    let season = Season::load()?;
 
     let player_exists = season
         .players()
@@ -29,10 +29,10 @@ pub fn run(args: &AddPlayerArgs) -> Result<(), AddPlayerError> {
     let event = PlayerCreated::new(args.name());
     event.execute(season)?;
 
-    let mut history = History::load(args.season())?;
+    let mut history = History::load()?;
     history.append(event)?;
     history.save_to_file()?;
 
-    println!("Player `{}` added to `{}`", args.name(), args.season());
+    println!("Player `{}` added to `{}`", args.name(), get_folder_name()?);
     Ok(())
 }
