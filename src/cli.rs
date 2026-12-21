@@ -116,8 +116,6 @@ fn parse_hex(s: &str) -> Result<u32, String> {
 
 #[derive(Args)]
 pub struct ExportArgs {
-    #[arg(help = "Season's name")]
-    season: String,
     #[rustfmt::skip]
     #[arg(long, short = 'n', default_value_t = 1, help = "Last N games to export, 0 to get only the summary")]
     count: u8,
@@ -129,10 +127,6 @@ pub struct ExportArgs {
 }
 
 impl ExportArgs {
-    pub fn season(&self) -> &str {
-        &self.season
-    }
-
     pub fn count(&self) -> u8 {
         self.count
     }
