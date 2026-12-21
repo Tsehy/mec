@@ -1,5 +1,5 @@
 use crate::cli::DisplayArgs;
-use crate::domain::{DomainError, Season};
+use crate::domain::{DomainError, Season, get_folder_name};
 
 #[derive(Debug, thiserror::Error)]
 pub enum DisplayError {
@@ -12,7 +12,7 @@ pub enum DisplayError {
 }
 
 pub fn run(args: &DisplayArgs) -> Result<(), DisplayError> {
-    let mut season = Season::load_old(args.season())?;
+    let mut season = Season::load()?;
 
     if season.players().len() == 0 {
         return Err(DisplayError::NoPlayers);
@@ -22,7 +22,7 @@ pub fn run(args: &DisplayArgs) -> Result<(), DisplayError> {
         return Err(DisplayError::NoGames);
     }
 
-    println!("{} - {}\n", args.season(), season.date());
+    println!("{} - {}\n", get_folder_name()?, season.date());
     print_summary(&mut season);
     print_table(&season, args.count());
 
