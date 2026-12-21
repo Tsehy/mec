@@ -76,13 +76,6 @@ impl Season {
             .unwrap_or(0)
     }
 
-    pub fn load_old(name: &str) -> Result<Season, DomainError> {
-        let file_path = format!("{}.json", name);
-        let json = std::fs::read_to_string(file_path)?;
-        let season: Season = serde_json::from_str(&json)?;
-        Ok(season)
-    }
-
     pub fn load() -> Result<Season, DomainError> {
         let json = std::fs::read_to_string(SEASON_JSON)?;
         let season: Season = serde_json::from_str(&json)?;

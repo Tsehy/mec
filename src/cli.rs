@@ -28,11 +28,11 @@ pub enum CliCommands {
     #[command(alias = "ex", about = "Generate embed json template")]
     Export(ExportArgs),
     #[command(alias = "log", about = "Display the previous actions")]
-    History(HistoryArgs),
+    History,
     #[command(about = "Undo the last command")]
-    Undo(HistoryArgs),
+    Undo,
     #[command(about = "Redo the next command")]
-    Redo(HistoryArgs),
+    Redo,
 }
 
 #[derive(Args)]
@@ -137,17 +137,5 @@ impl ExportArgs {
 
     pub fn color(&self) -> u32 {
         self.color
-    }
-}
-
-#[derive(Args)]
-pub struct HistoryArgs {
-    #[arg(help = "Season's name")]
-    season: String,
-}
-
-impl HistoryArgs {
-    pub fn season(&self) -> &str {
-        &self.season
     }
 }
