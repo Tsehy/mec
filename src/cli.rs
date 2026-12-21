@@ -68,8 +68,6 @@ impl AddPlayerArgs {
 
 #[derive(Args)]
 pub struct AddGameArgs {
-    #[arg(help = "Season's name")]
-    season: String,
     #[arg(long, short, help = "Game date (yyyy-mm-dd) [default: today]")]
     date: Option<String>,
     #[arg(num_args = 4, help = "Players in order, first to last")]
@@ -77,10 +75,6 @@ pub struct AddGameArgs {
 }
 
 impl AddGameArgs {
-    pub fn season(&self) -> &String {
-        &self.season
-    }
-
     pub fn date(&self) -> &Option<String> {
         &self.date
     }
