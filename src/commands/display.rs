@@ -22,7 +22,7 @@ pub fn run(args: &DisplayArgs) -> Result<(), DisplayError> {
         return Err(DisplayError::NoGames);
     }
 
-    println!("{} - {}\n", season.name(), season.date());
+    println!("{} - {}\n", args.season(), season.date());
     print_summary(&mut season);
     print_table(&season, args.count());
 

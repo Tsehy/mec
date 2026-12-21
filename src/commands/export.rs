@@ -19,7 +19,7 @@ pub enum ExportError {
 pub fn run(args: &ExportArgs) -> Result<(), ExportError> {
     let mut season = load_and_validate_season(args.season())?;
 
-    let body_title = format!("{} - {}", Local::now().date_naive(), season.name());
+    let body_title = format!("{} - {}", Local::now().date_naive(), args.season());
     let mut embed_body = Body::new(body_title, args.color());
 
     if args.count() > 0 {

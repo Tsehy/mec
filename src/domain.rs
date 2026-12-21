@@ -1,4 +1,4 @@
-use crate::cli::InitArgs;
+use crate::{SEASON_JSON, cli::InitArgs};
 use chrono::{Local, NaiveDate};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -13,7 +13,6 @@ pub enum DomainError {
 
 #[derive(serde::Serialize, serde::Deserialize)]
 pub struct Season {
-    name: String,
     date: NaiveDate,
     start_elo: u16,
     players: Vec<Player>,
@@ -21,10 +20,6 @@ pub struct Season {
 }
 
 impl Season {
-    pub fn name(&self) -> &str {
-        &self.name
-    }
-
     pub fn date(&self) -> NaiveDate {
         self.date
     }
@@ -83,9 +78,8 @@ impl Season {
     }
 
     pub fn save_to_file(self) -> Result<(), DomainError> {
-        let file_path = format!("{}.json", self.name);
         let json = serde_json::to_string(&self)?;
-        std::fs::write(file_path, &json)?;
+        std::fs::write(SEASON_JSON, &json)?;
         Ok(())
     }
 }
@@ -99,7 +93,6 @@ impl TryFrom<&InitArgs> for Season {
         };
 
         Ok(Season {
-            name: value.name().to_owned(),
             date,
             start_elo: *value.elo(),
             players: Vec::new(),

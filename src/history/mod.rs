@@ -1,3 +1,6 @@
+use serde::{Deserialize, Serialize};
+
+use crate::HISTORY_JSON;
 use crate::history::event::Event;
 use std::io::Write;
 use std::str::FromStr;
@@ -14,6 +17,8 @@ pub enum HistoryError {
     IntParse(#[from] std::num::ParseIntError),
     #[error(transparent)]
     Domain(#[from] crate::domain::DomainError),
+    #[error(transparent)]
+    Serde(#[from] serde_json::Error),
     #[error("No event to undo")]
     EmptyHistory,
     #[error("Cannot undo `Init` event")]
@@ -24,22 +29,20 @@ pub enum HistoryError {
     CorruptedHistory(String),
 }
 
+#[derive(Serialize, Deserialize)]
 pub struct History {
-    events: Vec<String>,
     state: usize,
-    season: String,
+    events: Vec<String>,
 }
 
 impl History {
-    pub fn init(season_name: &str) -> Result<(), HistoryError> {
-        std::fs::create_dir_all(format!(".mec/{season_name}"))?;
-
-        std::fs::File::create_new(format!(".mec/{season_name}/history"))?
-            .write_all("Init".as_bytes())?;
-
-        std::fs::File::create_new(format!(".mec/{season_name}/state"))?
-            .write_all("0".as_bytes())?;
-
+    pub fn init() -> Result<(), HistoryError> {
+        let history = History {
+            state: 0,
+            events: ["Init".into()].into(),
+        };
+        let history_json = serde_json::to_string(&history)?;
+        std::fs::File::create_new(HISTORY_JSON)?.write_all(history_json.as_bytes())?;
         Ok(())
     }
 
@@ -50,11 +53,7 @@ impl History {
             .map(ToOwned::to_owned)
             .collect();
 
-        Ok(History {
-            events,
-            state,
-            season: season_name.to_owned(),
-        })
+        Ok(History { events, state })
     }
 
     pub fn append(&mut self, event: Event) -> Result<(), HistoryError> {
@@ -100,16 +99,8 @@ impl History {
     }
 
     pub fn save_to_file(self) -> Result<(), HistoryError> {
-        std::fs::write(
-            format!(".mec/{}/history", self.season),
-            self.events.join("\n"),
-        )?;
-
-        std::fs::write(
-            format!(".mec/{}/state", self.season),
-            self.state.to_string(),
-        )?;
-
+        let json = serde_json::to_string(&self)?;
+        std::fs::write(HISTORY_JSON, json.as_bytes())?;
         Ok(())
     }
 }

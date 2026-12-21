@@ -37,8 +37,6 @@ pub enum CliCommands {
 
 #[derive(Args)]
 pub struct InitArgs {
-    #[arg(help = "New season's name")]
-    name: String,
     #[arg(long, short, help = "Starting date (yyyy-mm-dd) [default: today]")]
     date: Option<String>,
     #[rustfmt::skip]
@@ -47,10 +45,6 @@ pub struct InitArgs {
 }
 
 impl InitArgs {
-    pub fn name(&self) -> &str {
-        &self.name
-    }
-
     pub fn date(&self) -> &Option<String> {
         &self.date
     }

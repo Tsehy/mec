@@ -7,6 +7,9 @@ mod history;
 use clap::Parser;
 use cli::{Cli, CliCommands};
 
+const SEASON_JSON: &str = "season.json";
+const HISTORY_JSON: &str = "history.json";
+
 fn main() -> anyhow::Result<()> {
     match Cli::parse().command() {
         CliCommands::New(_) => todo!(),
