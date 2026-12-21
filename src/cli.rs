@@ -15,16 +15,20 @@ impl Cli {
 
 #[derive(clap::Subcommand)]
 pub enum CliCommands {
-    #[command(about = "Initialize a new season")]
+    #[command(about = "Create a new directory, and initialize a season in it")]
+    New(InitArgs),
+    #[command(about = "Initialize a new season in the current directory")]
     Init(InitArgs),
-    #[command(alias = "ap", about = "Add a player to a season")]
+    #[command(alias = "ap", about = "Create a player")]
     AddPlayer(AddPlayerArgs),
-    #[command(alias = "ag", about = "Add game to a season")]
+    #[command(alias = "ag", about = "Register a game")]
     AddGame(AddGameArgs),
-    #[command(alias = "dsp", about = "Display information for a season")]
+    #[command(alias = "dsp", about = "Display general information")]
     Display(DisplayArgs),
-    #[command(alias = "ex", about = "Generate embed json template for a season")]
+    #[command(alias = "ex", about = "Generate embed json template")]
     Export(ExportArgs),
+    #[command(alias = "log", about = "Display the previous actions")]
+    History(HistoryArgs),
     #[command(about = "Undo the last command")]
     Undo(HistoryArgs),
     #[command(about = "Redo the next command")]
