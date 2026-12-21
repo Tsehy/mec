@@ -8,8 +8,8 @@ use std::path::Path;
 
 #[derive(Debug, thiserror::Error)]
 pub enum InitError {
-    #[error("File '{0}' already exists")]
-    AlreadyExists(&'static str),
+    #[error("File `{0}` already exists")]
+    AlreadyExists(String),
     #[error(transparent)]
     Io(#[from] std::io::Error),
     #[error(transparent)]
@@ -22,11 +22,11 @@ pub enum InitError {
 
 pub fn run(args: &InitArgs) -> Result<(), InitError> {
     if Path::new(SEASON_JSON).exists() {
-        return Err(InitError::AlreadyExists(SEASON_JSON));
+        return Err(InitError::AlreadyExists(SEASON_JSON.into()));
     }
 
     if Path::new(HISTORY_JSON).exists() {
-        return Err(InitError::AlreadyExists(HISTORY_JSON));
+        return Err(InitError::AlreadyExists(HISTORY_JSON.into()));
     }
 
     let mut season_json = File::create_new(SEASON_JSON)?;
@@ -35,7 +35,7 @@ pub fn run(args: &InitArgs) -> Result<(), InitError> {
     let json = serde_json::to_string(&season)?;
     season_json.write_all(json.as_bytes())?;
 
-    History::init()?;
+    History::init(None)?;
 
     println!("Season created");
     Ok(())

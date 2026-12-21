@@ -36,13 +36,17 @@ pub struct History {
 }
 
 impl History {
-    pub fn init() -> Result<(), HistoryError> {
+    pub fn init(folder: Option<&str>) -> Result<(), HistoryError> {
         let history = History {
             state: 0,
             events: ["Init".into()].into(),
         };
         let history_json = serde_json::to_string(&history)?;
-        std::fs::File::create_new(HISTORY_JSON)?.write_all(history_json.as_bytes())?;
+        let path = match folder {
+            None => HISTORY_JSON,
+            Some(folder) => &format!("{}/{}", folder, HISTORY_JSON),
+        };
+        std::fs::File::create_new(path)?.write_all(history_json.as_bytes())?;
         Ok(())
     }
 

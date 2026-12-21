@@ -12,7 +12,7 @@ const HISTORY_JSON: &str = "history.json";
 
 fn main() -> anyhow::Result<()> {
     match Cli::parse().command() {
-        CliCommands::New(_) => todo!(),
+        CliCommands::New(args) => commands::new::run(args)?,
         CliCommands::Init(args) => commands::init::run(args)?,
         CliCommands::AddPlayer(args) => commands::add_player::run(&args)?,
         CliCommands::AddGame(args) => commands::add_game::run(args)?,

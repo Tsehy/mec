@@ -16,7 +16,7 @@ impl Cli {
 #[derive(clap::Subcommand)]
 pub enum CliCommands {
     #[command(about = "Create a new directory, and initialize a season in it")]
-    New(InitArgs),
+    New(NewArgs),
     #[command(about = "Initialize a new season in the current directory")]
     Init(InitArgs),
     #[command(alias = "ap", about = "Create a player")]
@@ -36,6 +36,23 @@ pub enum CliCommands {
 }
 
 #[derive(Args)]
+pub struct NewArgs {
+    #[arg(help = "Nameof the season")]
+    name: String,
+    #[arg(long, short, help = "Starting date (yyyy-mm-dd) [default: today]")]
+    date: Option<String>,
+    #[rustfmt::skip]
+    #[arg(long, short, default_value_t = 1500, required = false, help = "Starting ELO of the new players")]
+    elo: u16,
+}
+
+impl NewArgs {
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+}
+
+#[derive(Args)]
 pub struct InitArgs {
     #[arg(long, short, help = "Starting date (yyyy-mm-dd) [default: today]")]
     date: Option<String>,
@@ -51,6 +68,15 @@ impl InitArgs {
 
     pub fn elo(&self) -> &u16 {
         &self.elo
+    }
+}
+
+impl From<&NewArgs> for InitArgs {
+    fn from(value: &NewArgs) -> Self {
+        InitArgs {
+            date: value.date.to_owned(),
+            elo: value.elo,
+        }
     }
 }
 
