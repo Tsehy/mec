@@ -56,6 +56,14 @@ impl History {
         Ok(history)
     }
 
+    pub fn state(&self) -> usize {
+        self.state
+    }
+
+    pub fn events(&self) -> &[String] {
+        &self.events
+    }
+
     pub fn append(&mut self, event: Event) -> Result<(), HistoryError> {
         if self.events.len() <= self.state {
             return Err(HistoryError::CorruptedHistory(

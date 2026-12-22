@@ -28,7 +28,7 @@ pub enum CliCommands {
     #[command(alias = "ex", about = "Generate embed json template")]
     Export(ExportArgs),
     #[command(alias = "log", about = "Display the previous actions")]
-    History,
+    History(HistoryArgs),
     #[command(about = "Undo the last command")]
     Undo,
     #[command(about = "Redo the next command")]
@@ -163,5 +163,24 @@ impl ExportArgs {
 
     pub fn color(&self) -> u32 {
         self.color
+    }
+}
+
+#[derive(Args)]
+pub struct HistoryArgs {
+    #[rustfmt::skip]
+    #[arg(long, short = 'n', required = false, help = "Last N commands from history")]
+    count: Option<usize>,
+    #[arg(long, short, default_value_t = false, help = "Include `redo` branch")]
+    all: bool,
+}
+
+impl HistoryArgs {
+    pub fn count(&self) -> Option<usize> {
+        self.count
+    }
+
+    pub fn all(&self) -> bool {
+        self.all
     }
 }
