@@ -9,6 +9,6 @@ pub fn run() -> Result<(), HistoryError> {
     event.execute(season)?;
     history.save_to_file()?;
 
-    println!("Next command executed\n({})", event.to_string());
+    println!("Next command executed\n({})", event);
     Ok(())
 }

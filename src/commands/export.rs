@@ -19,11 +19,11 @@ pub enum ExportError {
 pub fn run(args: &ExportArgs) -> Result<(), ExportError> {
     let mut season = Season::load()?;
 
-    if season.players().len() == 0 {
+    if season.players().is_empty() {
         return Err(ExportError::NoPlayers);
     }
 
-    if season.games().len() == 0 {
+    if season.games().is_empty() {
         return Err(ExportError::NoGames);
     }
 
@@ -49,10 +49,8 @@ pub fn run(args: &ExportArgs) -> Result<(), ExportError> {
 
 fn add_game_fields(embed_body: &mut Body, season: &Season, count: usize, inline: bool) {
     let skip = season.games().len().saturating_sub(count);
-    let mut game_index = 1;
-    for game in season.games().iter().skip(skip).take(count) {
+    for (game_index, game) in (1..).zip(season.games().iter().skip(skip).take(count)) {
         let field_title = format!("__Game {} - {}__", game_index, game.date());
-        game_index += 1;
 
         let field_value = game
             .players()

@@ -26,7 +26,7 @@ pub fn run(args: &AddPlayerArgs) -> Result<(), AddPlayerError> {
         return Err(AddPlayerError::PlayerExists(args.name().to_owned()));
     }
 
-    let event = PlayerCreated::new(args.name());
+    let event = PlayerCreated::create_event(args.name());
     event.execute(season)?;
 
     let mut history = History::load()?;

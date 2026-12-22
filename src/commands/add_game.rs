@@ -30,7 +30,7 @@ pub fn run(args: &AddGameArgs) -> Result<(), AddGameError> {
     check_duplicates(args.players())?;
     check_player_presence(args.players(), &season)?;
 
-    let event = GameCreated::new(date, args.players_arr());
+    let event = GameCreated::create_event(date, args.players_arr());
     event.execute(season)?;
 
     let mut history = History::load()?;

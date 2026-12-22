@@ -14,7 +14,7 @@ fn main() -> anyhow::Result<()> {
     match Cli::parse().command() {
         CliCommands::New(args) => commands::new::run(args)?,
         CliCommands::Init(args) => commands::init::run(args)?,
-        CliCommands::AddPlayer(args) => commands::add_player::run(&args)?,
+        CliCommands::AddPlayer(args) => commands::add_player::run(args)?,
         CliCommands::AddGame(args) => commands::add_game::run(args)?,
         CliCommands::Display(args) => commands::display::run(args)?,
         CliCommands::Export(args) => commands::export::run(args)?,

@@ -51,7 +51,8 @@ impl Season {
     }
 
     pub fn sort_players(&mut self) {
-        self.players_mut().sort_by(|a, b| b.elo().cmp(&a.elo()));
+        self.players_mut()
+            .sort_by_key(|a| std::cmp::Reverse(a.elo()));
     }
 
     pub fn get_game_counts(&self) -> HashMap<&str, u32> {
@@ -93,7 +94,7 @@ impl TryFrom<&InitArgs> for Season {
     type Error = chrono::format::ParseError;
     fn try_from(value: &InitArgs) -> Result<Self, Self::Error> {
         let date = match value.date() {
-            Some(date) => NaiveDate::parse_from_str(&date, "%Y-%m-%d")?,
+            Some(date) => NaiveDate::parse_from_str(date, "%Y-%m-%d")?,
             None => Local::now().date_naive(),
         };
 
