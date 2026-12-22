@@ -8,7 +8,7 @@ pub struct PlayerCreated {
 }
 
 impl PlayerCreated {
-    pub fn new(name: &str) -> Event {
+    pub fn create_event(name: &str) -> Event {
         Event::PlayerCreated(PlayerCreated {
             name: name.to_owned(),
         })
@@ -32,7 +32,7 @@ impl std::str::FromStr for PlayerCreated {
 
 impl Display for PlayerCreated {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}", format!("PlayerCreated {}", self.name))
+        write!(f, "PlayerCreated {}", self.name)
     }
 }
 

@@ -15,25 +15,29 @@ impl Cli {
 
 #[derive(clap::Subcommand)]
 pub enum CliCommands {
-    #[command(about = "Initialize a new season")]
+    #[command(about = "Create a new directory, and initialize a season in it")]
+    New(NewArgs),
+    #[command(about = "Initialize a new season in the current directory")]
     Init(InitArgs),
-    #[command(alias = "ap", about = "Add a player to a season")]
+    #[command(alias = "ap", about = "Create a player")]
     AddPlayer(AddPlayerArgs),
-    #[command(alias = "ag", about = "Add game to a season")]
+    #[command(alias = "ag", about = "Register a game")]
     AddGame(AddGameArgs),
-    #[command(alias = "dsp", about = "Display information for a season")]
+    #[command(alias = "dsp", about = "Display general information")]
     Display(DisplayArgs),
-    #[command(alias = "ex", about = "Generate embed json template for a season")]
+    #[command(alias = "ex", about = "Generate embed json template")]
     Export(ExportArgs),
+    #[command(alias = "log", about = "Display the previous actions")]
+    History(HistoryArgs),
     #[command(about = "Undo the last command")]
-    Undo(HistoryArgs),
+    Undo,
     #[command(about = "Redo the next command")]
-    Redo(HistoryArgs),
+    Redo,
 }
 
 #[derive(Args)]
-pub struct InitArgs {
-    #[arg(help = "New season's name")]
+pub struct NewArgs {
+    #[arg(help = "Nameof the season")]
     name: String,
     #[arg(long, short, help = "Starting date (yyyy-mm-dd) [default: today]")]
     date: Option<String>,
@@ -42,11 +46,22 @@ pub struct InitArgs {
     elo: u16,
 }
 
-impl InitArgs {
+impl NewArgs {
     pub fn name(&self) -> &str {
         &self.name
     }
+}
 
+#[derive(Args)]
+pub struct InitArgs {
+    #[arg(long, short, help = "Starting date (yyyy-mm-dd) [default: today]")]
+    date: Option<String>,
+    #[rustfmt::skip]
+    #[arg(long, short, default_value_t = 1500, required = false, help = "Starting ELO of the new players")]
+    elo: u16,
+}
+
+impl InitArgs {
     pub fn date(&self) -> &Option<String> {
         &self.date
     }
@@ -56,19 +71,22 @@ impl InitArgs {
     }
 }
 
+impl From<&NewArgs> for InitArgs {
+    fn from(value: &NewArgs) -> Self {
+        InitArgs {
+            date: value.date.to_owned(),
+            elo: value.elo,
+        }
+    }
+}
+
 #[derive(Args)]
 pub struct AddPlayerArgs {
-    #[arg(help = "Season's name")]
-    season: String,
     #[arg(help = "Player's name")]
     name: String,
 }
 
 impl AddPlayerArgs {
-    pub fn season(&self) -> &str {
-        &self.season
-    }
-
     pub fn name(&self) -> &String {
         &self.name
     }
@@ -76,8 +94,6 @@ impl AddPlayerArgs {
 
 #[derive(Args)]
 pub struct AddGameArgs {
-    #[arg(help = "Season's name")]
-    season: String,
     #[arg(long, short, help = "Game date (yyyy-mm-dd) [default: today]")]
     date: Option<String>,
     #[arg(num_args = 4, help = "Players in order, first to last")]
@@ -85,10 +101,6 @@ pub struct AddGameArgs {
 }
 
 impl AddGameArgs {
-    pub fn season(&self) -> &String {
-        &self.season
-    }
-
     pub fn date(&self) -> &Option<String> {
         &self.date
     }
@@ -107,18 +119,12 @@ impl AddGameArgs {
 
 #[derive(Args)]
 pub struct DisplayArgs {
-    #[arg(help = "Season's name")]
-    season: String,
     #[rustfmt::skip]
     #[arg(long, short, default_value_t = 0, help = "Last N games to display, 0 to display all")]
     count: u8,
 }
 
 impl DisplayArgs {
-    pub fn season(&self) -> &str {
-        &self.season
-    }
-
     pub fn count(&self) -> u8 {
         self.count
     }
@@ -136,8 +142,6 @@ fn parse_hex(s: &str) -> Result<u32, String> {
 
 #[derive(Args)]
 pub struct ExportArgs {
-    #[arg(help = "Season's name")]
-    season: String,
     #[rustfmt::skip]
     #[arg(long, short = 'n', default_value_t = 1, help = "Last N games to export, 0 to get only the summary")]
     count: u8,
@@ -149,10 +153,6 @@ pub struct ExportArgs {
 }
 
 impl ExportArgs {
-    pub fn season(&self) -> &str {
-        &self.season
-    }
-
     pub fn count(&self) -> u8 {
         self.count
     }
@@ -168,12 +168,19 @@ impl ExportArgs {
 
 #[derive(Args)]
 pub struct HistoryArgs {
-    #[arg(help = "Season's name")]
-    season: String,
+    #[rustfmt::skip]
+    #[arg(long, short = 'n', required = false, help = "Last N commands from history")]
+    count: Option<usize>,
+    #[arg(long, short, default_value_t = false, help = "Include `redo` branch")]
+    all: bool,
 }
 
 impl HistoryArgs {
-    pub fn season(&self) -> &str {
-        &self.season
+    pub fn count(&self) -> Option<usize> {
+        self.count
+    }
+
+    pub fn all(&self) -> bool {
+        self.all
     }
 }

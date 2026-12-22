@@ -1,5 +1,5 @@
 use crate::cli::ExportArgs;
-use crate::domain::{DomainError, Season};
+use crate::domain::{DomainError, Season, get_folder_name};
 use crate::embed::Body;
 use chrono::Local;
 use std::fmt::Debug;
@@ -17,9 +17,17 @@ pub enum ExportError {
 }
 
 pub fn run(args: &ExportArgs) -> Result<(), ExportError> {
-    let mut season = load_and_validate_season(args.season())?;
+    let mut season = Season::load()?;
 
-    let body_title = format!("{} - {}", Local::now().date_naive(), season.name());
+    if season.players().is_empty() {
+        return Err(ExportError::NoPlayers);
+    }
+
+    if season.games().is_empty() {
+        return Err(ExportError::NoGames);
+    }
+
+    let body_title = format!("{} - {}", Local::now().date_naive(), get_folder_name()?);
     let mut embed_body = Body::new(body_title, args.color());
 
     if args.count() > 0 {
@@ -39,26 +47,10 @@ pub fn run(args: &ExportArgs) -> Result<(), ExportError> {
     Ok(())
 }
 
-fn load_and_validate_season(season: &str) -> Result<Season, ExportError> {
-    let season = Season::load(season)?;
-
-    if season.players().len() == 0 {
-        return Err(ExportError::NoPlayers);
-    }
-
-    if season.games().len() == 0 {
-        return Err(ExportError::NoGames);
-    }
-
-    Ok(season)
-}
-
 fn add_game_fields(embed_body: &mut Body, season: &Season, count: usize, inline: bool) {
     let skip = season.games().len().saturating_sub(count);
-    let mut game_index = 1;
-    for game in season.games().iter().skip(skip).take(count) {
+    for (game_index, game) in (1..).zip(season.games().iter().skip(skip).take(count)) {
         let field_title = format!("__Game {} - {}__", game_index, game.date());
-        game_index += 1;
 
         let field_value = game
             .players()

@@ -1,5 +1,5 @@
 use crate::cli::DisplayArgs;
-use crate::domain::{DomainError, Season};
+use crate::domain::{DomainError, Season, get_folder_name};
 
 #[derive(Debug, thiserror::Error)]
 pub enum DisplayError {
@@ -12,17 +12,17 @@ pub enum DisplayError {
 }
 
 pub fn run(args: &DisplayArgs) -> Result<(), DisplayError> {
-    let mut season = Season::load(args.season())?;
+    let mut season = Season::load()?;
 
-    if season.players().len() == 0 {
+    if season.players().is_empty() {
         return Err(DisplayError::NoPlayers);
     }
 
-    if season.games().len() == 0 {
+    if season.games().is_empty() {
         return Err(DisplayError::NoGames);
     }
 
-    println!("{} - {}\n", season.name(), season.date());
+    println!("{} - {}\n", get_folder_name()?, season.date());
     print_summary(&mut season);
     print_table(&season, args.count());
 
@@ -34,8 +34,7 @@ fn print_summary(season: &mut Season) {
     let max_name_length = season.get_max_name_length();
     let game_count = season.get_game_counts();
 
-    let mut position = 1u8;
-    for player in season.players().iter() {
+    for (position, player) in (1..).zip(season.players().iter()) {
         let spacing = " ".repeat(max_name_length + 1 - player.name().chars().count());
 
         println!(
@@ -46,7 +45,6 @@ fn print_summary(season: &mut Season) {
             player.elo(),
             game_count.get(player.name()).unwrap_or(&0),
         );
-        position += 1;
     }
 }
 

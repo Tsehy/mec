@@ -1,4 +1,4 @@
-use crate::cli::InitArgs;
+use crate::{SEASON_JSON, cli::InitArgs};
 use chrono::{Local, NaiveDate};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -11,9 +11,14 @@ pub enum DomainError {
     Serde(#[from] serde_json::error::Error),
 }
 
+pub fn get_folder_name() -> Result<String, DomainError> {
+    let path = std::env::current_dir()?;
+    let file_name = path.file_name().unwrap_or_default().display();
+    Ok(format!("{file_name}"))
+}
+
 #[derive(serde::Serialize, serde::Deserialize)]
 pub struct Season {
-    name: String,
     date: NaiveDate,
     start_elo: u16,
     players: Vec<Player>,
@@ -21,10 +26,6 @@ pub struct Season {
 }
 
 impl Season {
-    pub fn name(&self) -> &str {
-        &self.name
-    }
-
     pub fn date(&self) -> NaiveDate {
         self.date
     }
@@ -50,7 +51,8 @@ impl Season {
     }
 
     pub fn sort_players(&mut self) {
-        self.players_mut().sort_by(|a, b| b.elo().cmp(&a.elo()));
+        self.players_mut()
+            .sort_by_key(|a| std::cmp::Reverse(a.elo()));
     }
 
     pub fn get_game_counts(&self) -> HashMap<&str, u32> {
@@ -75,17 +77,15 @@ impl Season {
             .unwrap_or(0)
     }
 
-    pub fn load(name: &str) -> Result<Season, DomainError> {
-        let file_path = format!("{}.json", name);
-        let json = std::fs::read_to_string(file_path)?;
+    pub fn load() -> Result<Season, DomainError> {
+        let json = std::fs::read_to_string(SEASON_JSON)?;
         let season: Season = serde_json::from_str(&json)?;
         Ok(season)
     }
 
     pub fn save_to_file(self) -> Result<(), DomainError> {
-        let file_path = format!("{}.json", self.name);
         let json = serde_json::to_string(&self)?;
-        std::fs::write(file_path, &json)?;
+        std::fs::write(SEASON_JSON, &json)?;
         Ok(())
     }
 }
@@ -94,12 +94,11 @@ impl TryFrom<&InitArgs> for Season {
     type Error = chrono::format::ParseError;
     fn try_from(value: &InitArgs) -> Result<Self, Self::Error> {
         let date = match value.date() {
-            Some(date) => NaiveDate::parse_from_str(&date, "%Y-%m-%d")?,
+            Some(date) => NaiveDate::parse_from_str(date, "%Y-%m-%d")?,
             None => Local::now().date_naive(),
         };
 
         Ok(Season {
-            name: value.name().to_owned(),
             date,
             start_elo: *value.elo(),
             players: Vec::new(),

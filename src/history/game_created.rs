@@ -10,7 +10,7 @@ pub struct GameCreated {
 }
 
 impl GameCreated {
-    pub fn new(date: NaiveDate, players: [String; 4]) -> Event {
+    pub fn create_event(date: NaiveDate, players: [String; 4]) -> Event {
         Event::GameCreated(GameCreated { date, players })
     }
 }
@@ -34,12 +34,9 @@ impl Display for GameCreated {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         write!(
             f,
-            "{}",
-            format!(
-                "GameCreated {} {}",
-                self.date.format("%Y-%m-%d"),
-                self.players.join(" ")
-            )
+            "GameCreated {} {}",
+            self.date.format("%Y-%m-%d"),
+            self.players.join(" ")
         )
     }
 }
